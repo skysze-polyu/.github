@@ -1,0 +1,86 @@
+name: Update Changelog
+
+# Maintains CHANGELOG.md via Codex against Azure OpenAI, then opens a PR.
+# Required configuration (repository Settings):
+#   Secret:   AZURE_OPENAI_API_KEY       — Azure OpenAI API key
+#   Variable: AZURE_OPENAI_ENDPOINT      — e.g. https://<resource>.openai.azure.com
+#   Variable: AZURE_OPENAI_DEPLOYMENT    — deployment/model name, e.g. gpt-5-codex
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update_changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history so codex can diff against the last tag
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Codex CLI
+        run: npm install -g @openai/codex@0.179.0
+
+      - name: Verify Azure variables
+        env:
+          AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ vars.AZURE_OPENAI_DEPLOYMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${AZURE_OPENAI_ENDPOINT:-}" ] || [ -z "${AZURE_OPENAI_DEPLOYMENT:-}" ]; then
+            echo "Set AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_DEPLOYMENT as repo variables (and AZURE_OPENAI_API_KEY as a secret)." >&2
+            exit 1
+          fi
+          case "$AZURE_OPENAI_ENDPOINT" in
+            https://*) ;;
+            *) echo "AZURE_OPENAI_ENDPOINT must start with https://" >&2; exit 1 ;;
+          esac
+
+      - name: Write Codex Azure profile
+        env:
+          AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ vars.AZURE_OPENAI_DEPLOYMENT }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.codex"
+          {
+            echo "model = \"$AZURE_OPENAI_DEPLOYMENT\""
+            echo "model_provider = \"azure\""
+            echo ""
+            echo "[model_providers.azure]"
+            echo "name = \"Azure OpenAI\""
+            echo "base_url = \"${AZURE_OPENAI_ENDPOINT%/}/openai/v1\""
+            echo "env_key = \"AZURE_OPENAI_API_KEY\""
+            echo "wire_api = \"responses\""
+          } > "$HOME/.codex/config.toml"
+          cat "$HOME/.codex/config.toml"
+
+      - name: Update CHANGELOG via Codex
+        env:
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+        run: |
+          codex exec --full-auto "Review the commits since the most recent git tag (or all commits if there is no tag, see \`git log\`) and update CHANGELOG.md for the next release: keep existing entries, add a new 'Unreleased' section grouped by Added/Changed/Fixed, reference user-visible changes only, create the file if missing. Do not modify any other file."
+
+      - name: Commit and open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- CHANGELOG.md && git ls-files --error-unmatch CHANGELOG.md >/dev/null 2>&1; then
+            echo "CHANGELOG.md unchanged; nothing to commit."
+            exit 0
+          fi
+          BRANCH="changelog/update-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add CHANGELOG.md
+          git commit -m "Update CHANGELOG for next release"
+          git push origin "$BRANCH"
+          gh pr create --title "Update CHANGELOG for next release" --body "Automated CHANGELOG update via Codex (Azure OpenAI)." --head "$BRANCH" --base main
