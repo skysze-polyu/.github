@@ -19,11 +19,16 @@ permissions:
   pull-requests: read
 
 safe-outputs:
+  runs-on: blacksmith-4vcpu-ubuntu-2604
+  threat-detection:
+    runs-on: blacksmith-4vcpu-ubuntu-2604
   create-issue:
     title-prefix: "[CI failure] "
   add-comment:
 
 timeout-minutes: 10
+runs-on: blacksmith-4vcpu-ubuntu-2604
+runs-on-slim: blacksmith-4vcpu-ubuntu-2604
 source: githubnext/agentics/workflows/ci-doctor.md@139fa09ef17cde4135e696ff8e7af09bc5ddfa6e
 source-sha: "139fa09ef17cde4135e696ff8e7af09bc5ddfa6e"
 ---

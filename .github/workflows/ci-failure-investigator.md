@@ -15,6 +15,8 @@ permissions:
   pull-requests: read
   contents: read
   issues: read
+runs-on: blacksmith-4vcpu-ubuntu-2604
+runs-on-slim: blacksmith-4vcpu-ubuntu-2604
 strict: true
 checkout: false
 network:
@@ -24,6 +26,9 @@ tools:
     mode: gh-proxy
     toolsets: [default, actions]
 safe-outputs:
+  runs-on: blacksmith-4vcpu-ubuntu-2604
+  threat-detection:
+    runs-on: blacksmith-4vcpu-ubuntu-2604
   create-issue:
     title-prefix: "[ci-failure] "
     labels: [bug]

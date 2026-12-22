@@ -6,6 +6,8 @@ intent: Reduce maintainer time spent triaging issues by surfacing missing inform
 on:
   issues:
     types: [opened]
+runs-on: blacksmith-4vcpu-ubuntu-2604
+runs-on-slim: blacksmith-4vcpu-ubuntu-2604
 permissions: read-all
 checkout: false
 network:
@@ -15,6 +17,9 @@ tools:
     mode: gh-proxy
     toolsets: [default]
 safe-outputs:
+  runs-on: blacksmith-4vcpu-ubuntu-2604
+  threat-detection:
+    runs-on: blacksmith-4vcpu-ubuntu-2604
   add-comment:
     max: 1
 ---
