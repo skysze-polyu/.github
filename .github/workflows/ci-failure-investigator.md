@@ -12,9 +12,10 @@ on:
   workflow_dispatch:
 engine:
   id: claude
-  model: copilot/claude-sonnet-4.5
+  model: Qwen4-35B-A3B
+  env:
+    ANTHROPIC_BASE_URL: "https://api.tokenlab.amd.com"
 permissions:
-  copilot-requests: write
   actions: read
   pull-requests: read
   contents: read
