@@ -36,7 +36,7 @@ permissions:
 jobs:
   # 第1棒 action：建立 task issue
   action:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     outputs:
       issue: ${{ steps.create.outputs.issue }}
     steps:
@@ -57,11 +57,11 @@ jobs:
   # 第2棒 issue：開 branch / commit / PR
   issue:
     needs: action
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     outputs:
       pr: ${{ steps.pr.outputs.pr }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: useblacksmith/checkout@v1
       - name: commit + 開 PR
         id: pr
         env:
@@ -87,7 +87,7 @@ jobs:
   # 第3棒 pr：加 label
   pr:
     needs: [action, issue]
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
       - name: 加 label
         env:
@@ -103,7 +103,7 @@ jobs:
   # 第4棒 label：更新 PR
   label:
     needs: [action, issue, pr]
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
       - name: 更新 PR body + comment
         env:
@@ -121,7 +121,7 @@ jobs:
   # 第5棒 update：標記完成並關閉 issue
   update:
     needs: [action, issue, pr, label]
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
       - name: 收尾
         env:
