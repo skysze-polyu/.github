@@ -12,7 +12,14 @@ on:
 
 if: ${{ github.event.workflow_run.conclusion == 'failure' }}
 
+network:
+  allowed: []
+
+engine:
+  id: claude
+  model: copilot/claude-sonnet-4.5
 permissions:
+  copilot-requests: write
   actions: read
   contents: read
   issues: read

@@ -8,7 +8,15 @@ on:
     types: [opened]
 runs-on: blacksmith-4vcpu-ubuntu-2604
 runs-on-slim: blacksmith-4vcpu-ubuntu-2604
-permissions: read-all
+engine:
+  id: claude
+  model: copilot/claude-sonnet-4.5
+permissions:
+  copilot-requests: write
+  actions: read
+  contents: read
+  issues: read
+  pull-requests: read
 checkout: false
 network:
   allowed: []

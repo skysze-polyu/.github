@@ -10,7 +10,11 @@ on:
     conclusion: [failure, timed_out, cancelled, action_required]
     branches: [main]
   workflow_dispatch:
+engine:
+  id: claude
+  model: copilot/claude-sonnet-4.5
 permissions:
+  copilot-requests: write
   actions: read
   pull-requests: read
   contents: read
