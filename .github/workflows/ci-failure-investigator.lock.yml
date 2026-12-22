@@ -109,7 +109,7 @@ jobs:
       github.event.workflow_run.conclusion == 'action_required'))) && (github.event_name != 'workflow_run' ||
       github.event.workflow_run != null && github.event.workflow_run.repository != null && github.event.workflow_run.repository.id == github.repository_id &&
       (!(github.event.workflow_run.repository.fork)))
-    runs-on: ubuntu-slim
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     # Permissions for the activation job (workflow permissions default to none).
     permissions:
       actions: read # Read workflow runs and artifacts for workflow context.
@@ -266,7 +266,7 @@ jobs:
           GH_AW_GITHUB_TOKEN: ${{ secrets.GH_AW_GITHUB_TOKEN }}
           GH_AW_GITHUB_MCP_SERVER_TOKEN: ${{ secrets.GH_AW_GITHUB_MCP_SERVER_TOKEN }}
       - name: Checkout .github and .agents folders
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@v1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -550,7 +550,7 @@ jobs:
     needs: activation
     if: >
       needs.activation.outputs.daily_ai_credits_exceeded != 'true' && needs.activation.outputs.daily_ai_credits_guardrail_status != 'quota_blocked'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     # Permissions for the agent job (workflow permissions default to none).
     permissions:
       actions: read # Read workflow runs and artifacts for workflow context.
@@ -1413,7 +1413,7 @@ jobs:
       needs.activation.outputs.oauth_token_check_failed == 'true' || needs.activation.outputs.stale_lock_file_failed == 'true' ||
       needs.activation.outputs.secret_verification_result == 'failed' || needs.activation.outputs.daily_ai_credits_exceeded == 'true' ||
       needs.activation.outputs.daily_ai_credits_guardrail_status == 'structural_error' || needs.activation.outputs.daily_ai_credits_guardrail_status == 'transient_error')
-    runs-on: ubuntu-slim
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     # Permissions for the conclusion job (workflow permissions default to none).
     permissions:
       actions: read # Read workflow runs and artifacts for workflow context.
@@ -1806,7 +1806,7 @@ jobs:
       - activation
       - agent
     if: always() && needs.agent.result != 'skipped'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     # Permissions for the detection job (workflow permissions default to none).
     permissions:
       contents: read
@@ -1871,7 +1871,7 @@ jobs:
           bash "${RUNNER_TEMP}/gh-aw/actions/restore_detection_activation_metadata.sh" "${RUNNER_TEMP}/gh-aw-detection-activation" "/tmp/gh-aw"
       - name: Checkout repository for patch context
         if: needs.agent.outputs.has_patch == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: useblacksmith/checkout@v1 # v7.0.1
         with:
           persist-credentials: false
       # --- Threat Detection ---
@@ -2145,7 +2145,7 @@ jobs:
     if: >
       github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out' ||
       github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'action_required')
-    runs-on: ubuntu-slim
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     env:
       GH_AW_RUNTIME_FEATURES: ${{ vars.GH_AW_RUNTIME_FEATURES }}
     outputs:
@@ -2190,7 +2190,7 @@ jobs:
       - agent
       - detection
     if: (!cancelled()) && needs.agent.result != 'skipped' && needs.detection.result == 'success'
-    runs-on: ubuntu-slim
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     # Permissions for the safe_outputs job (workflow permissions default to none).
     permissions:
       issues: write # Create or update issues and comments.

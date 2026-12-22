@@ -15,9 +15,9 @@ permissions:
 
 jobs:
   update_changelog:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
-      - uses: actions/checkout@v4
+      - uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0 # full history so codex can diff against the last tag
 
